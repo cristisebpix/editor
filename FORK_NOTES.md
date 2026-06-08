@@ -37,24 +37,65 @@ cd pascal-upstream
 git --no-pager log --oneline v0.8.0..v0.9.0 -- packages/viewer/src
 ```
 
-## Known blocker before forking (read this)
+## Asset handling (RESOLVED)
 
-The editor ships ~4,400 catalog items under
-`apps/editor/public/items/**` (many `model.glb` files, largest ~46 MB). These
-were committed into Git history, which makes the repo ~4.6 GB and causes
-`git push` to fail to GitHub with `RPC failed; HTTP 500`.
+The editor ships ~4,400 catalog items under `apps/editor/public/items/**`
+(~4.6 GB of `model.glb` files). These had been committed only in the local-only
+commits v2/v3 and made `git push` fail with `RPC failed; HTTP 500` (total push
+size, not per-file - nothing exceeds GitHub's 100 MB limit).
 
-No single file exceeds GitHub's 100 MB hard limit, so the issue is total push
-size, not per-file size. Before the fork/subtree workflow can push to GitHub,
-decide how to handle these assets. Options:
+Resolution applied:
+- `public/items/` is now git-ignored (kept on disk for local dev, NOT tracked).
+- Post-v1 work was squashed into a single clean commit on top of the already
+  pushed `v1`, so `main` fast-forwarded to GitHub with no force-push.
+- Full pre-fork history (with assets) is preserved locally in the
+  `pre-fork-backup` tag, the `backup/pre-fork` branch, and the `C:\dev\3dhome`
+  folder backup.
 
-1. Git LFS - track `*.glb` (and large thumbnails) via LFS so Git stores
-   pointers, not the binaries.
-2. Stop tracking assets - host them on a CDN / object storage and `gitignore`
-   `public/items/**` (the viewer already supports a CDN base URL via
-   `NEXT_PUBLIC_ASSETS_CDN_URL`).
-3. History cleanup - rewrite history to drop the large blobs (destructive;
-   requires explicit confirmation and a force-push).
+Production: serve `items` from a CDN / object storage via
+`NEXT_PUBLIC_ASSETS_CDN_URL`. New clones of the repo/fork will NOT contain the
+item assets - download them separately or point at the CDN for local dev.
+
+## Fork setup (DONE)
+
+- Fork: https://github.com/cristisebpix/editor
+  - `main` = upstream `pascalorg/editor` (currently v0.9.0+).
+  - `pascal-3dhome` = your customized, asset-free editor (seeded from this repo).
+- This repo links the editor folder to the fork via git subtree:
+  - Remote: `pascal-fork` -> https://github.com/cristisebpix/editor.git
+  - Prefix: `frontend/pascal-editor` <-> fork branch `pascal-3dhome`.
+- A ready merge workspace exists at `C:\dev\editor-fork`:
+  - `origin` = your fork, `upstream` = pascalorg/editor (tags v0.7.0-v0.9.0 fetched).
+
+## Update workflow
+
+### A. Push your editor changes (3dhome -> fork)
+Run from this repo root after committing editor changes:
+```bash
+git subtree push --prefix=frontend/pascal-editor pascal-fork pascal-3dhome
+```
+
+### B. Pull editor changes back (fork -> 3dhome)
+```bash
+git subtree pull --prefix=frontend/pascal-editor pascal-fork pascal-3dhome --squash
+```
+
+### C. Bring in upstream Pascal updates (the manual part)
+Do this in the merge workspace, NOT in 3dhome:
+```bash
+cd C:\dev\editor-fork
+git checkout pascal-3dhome
+git merge upstream/main        # resolve conflicts (expect real conflicts: see note)
+git push origin pascal-3dhome
+```
+Then pull into 3dhome with step B.
+
+> Heads-up: your branch started from ~v0.8.0 without upstream history and
+> upstream reorganized packages by v0.9.0, so the first `git merge upstream/main`
+> will have substantial conflicts. For targeted updates, prefer cherry-picking
+> specific upstream commits (`git cherry-pick <sha>`) instead of a full merge.
+> The same workspace is how you integrate OTHER people's forks: add them as
+> remotes and cherry-pick.
 
 ## Customizations already made (high level)
 
