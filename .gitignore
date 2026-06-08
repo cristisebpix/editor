@@ -1,0 +1,63 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# Dependencies
+node_modules
+package-lock.json
+.pnp
+.pnp.js
+
+# Local env files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Testing
+coverage
+
+# Turbo
+.turbo
+
+# Supabase local state
+supabase/.branches/
+supabase/.temp/
+
+# Vercel
+.vercel
+
+# Build Outputs
+.next/
+out/
+build
+dist
+*.tsbuildinfo
+
+# Test output (Playwright)
+test-results/
+playwright-report/
+
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Misc
+.DS_Store
+*.pem
+/.playwright-mcp
+og-test
+.env*.local
+
+# Import pipeline scratch (never commit; never delete source-packs/ locally)
+.tmp/thumbnail-renderer/
+.tmp/source-pack-import/
+.tmp/sketchfab-furniture/
+.tmp/sketchfab-sofas/
+.tmp/catalog-rename-progress.json
+.tmp/catalog-rename.log
+.tmp/source-packs/
+
+# Worktrees
+.worktrees
