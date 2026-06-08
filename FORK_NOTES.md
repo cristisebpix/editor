@@ -76,8 +76,12 @@ git subtree push --prefix=frontend/pascal-editor pascal-fork pascal-3dhome
 ```
 
 ### B. Pull editor changes back (fork -> 3dhome)
+The folder is linked via `subtree push` (split), not `subtree add --squash`
+(the prefix already held untracked `node_modules`/`public/items`, which blocks
+`subtree add`). So pulls must be **non-squash**:
 ```bash
-git subtree pull --prefix=frontend/pascal-editor pascal-fork pascal-3dhome --squash
+git fetch pascal-fork
+git subtree pull --prefix=frontend/pascal-editor pascal-fork pascal-3dhome
 ```
 
 ### C. Bring in upstream Pascal updates (the manual part)
